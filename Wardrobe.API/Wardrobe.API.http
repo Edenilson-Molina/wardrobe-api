@@ -1,0 +1,6 @@
+@Wardrobe.API_HostAddress = http://localhost:5011
+
+GET {{Wardrobe.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

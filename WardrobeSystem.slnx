@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Wardrobe.API/Wardrobe.API.csproj" />
+  <Project Path="Wardrobe.Application/Wardrobe.Application.csproj" />
+  <Project Path="Wardrobe.Core/Wardrobe.Core.csproj" />
+  <Project Path="Wardrobe.Infrastructure/Wardrobe.Infrastructure.csproj" />
+</Solution>
