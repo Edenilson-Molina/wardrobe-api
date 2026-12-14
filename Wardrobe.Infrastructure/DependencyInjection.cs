@@ -4,7 +4,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using Wardrobe.Application.Interfaces;
+using Wardrobe.Core.Common;
+using Wardrobe.Core.Interfaces;
 using Wardrobe.Infrastructure.Persistence;
+using Wardrobe.Infrastructure.Persistence.Repositories;
+using Wardrobe.Infrastructure.Security;
 
 namespace Wardrobe.Infrastructure;
 
@@ -43,6 +48,23 @@ public static class DependencyInjection
                 options.LogTo(Console.WriteLine, LogLevel.Information);
             }
         });
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
+        services.Configure<JwtSettings>(opts =>
+        {
+            var section = configuration.GetSection(JwtSettings.SectionName);
+            opts.SecretKey = section["SecretKey"] ?? opts.SecretKey;
+            opts.Issuer = section["Issuer"] ?? opts.Issuer;
+            opts.Audience = section["Audience"] ?? opts.Audience;
+            if (int.TryParse(section["ExpirationMinutes"], out var mins))
+            {
+                opts.ExpirationMinutes = mins;
+            }
+        });
+        services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
+        services.AddSingleton<IJwtTokenService, JwtTokenService>();
 
         return services;
     }
