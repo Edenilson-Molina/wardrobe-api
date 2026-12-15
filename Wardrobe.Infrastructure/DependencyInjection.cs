@@ -65,6 +65,7 @@ public static class DependencyInjection
         });
         services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
+        services.AddSingleton<ITokenRevocationService, TokenRevocationService>();
 
         return services;
     }

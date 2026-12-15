@@ -34,7 +34,7 @@ public sealed class PermisoAuthorizationHandler : AuthorizationHandler<PermisoRe
         PermisoRequirement requirement)
     {
         var tienePermiso = context.User.Claims.Any(c =>
-            c.Type == "permiso" &&
+            c.Type == "permissions" &&
             string.Equals(c.Value, requirement.PermisoCode, StringComparison.OrdinalIgnoreCase));
 
         if (tienePermiso)

@@ -1,0 +1,13 @@
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    build: !reset null
+    container_name: wardrobe-api-dev
+    working_dir: /src/Wardrobe.API
+    volumes:
+      - .:/src
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+    command: dotnet watch run --no-launch-profile --urls http://+:8080

@@ -17,13 +17,19 @@ public interface IJwtTokenService
         IReadOnlyCollection<string> permisos);
 }
 
+public interface ITokenRevocationService
+{
+    void Revoke(string jti, DateTimeOffset expiresAt);
+    bool IsRevoked(string jti);
+}
+
 public interface IAuthService
 {
     Task<LoginResponse?> LoginAsync(
         LoginRequest request,
         CancellationToken cancellationToken = default);
 
-    Task<UsuarioAutenticadoResponse?> GetCurrentUserAsync(
+    Task<AuthenticatedUserResponse?> GetCurrentUserAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
 }

@@ -18,9 +18,15 @@ Plantilla backend en **.NET 10 / ASP.NET Core Web API** con **Clean Architecture
 
 Desde la carpeta `wardrobe-api/`:
 
-```powershell
-docker compose up -d --build
-```
+- **Build estándar (compilación en contenedor):**
+  ```powershell
+  docker compose up -d --build
+  ```
+
+- **Modo desarrollo con hot-reload (`dotnet watch`):**
+  ```powershell
+  docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+  ```
 
 Esto levanta:
 - **`wardrobe-postgres`**: PostgreSQL 16 (`localhost:5432`, base `wardrobe_db`).

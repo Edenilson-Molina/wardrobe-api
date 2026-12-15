@@ -5,6 +5,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
+using Wardrobe.Application.Interfaces;
 using Wardrobe.Infrastructure.Security;
 
 namespace Wardrobe.API.Security;
@@ -14,15 +15,18 @@ public sealed class JwtAuthenticationHandler : AuthenticationHandler<Authenticat
     public const string SchemeName = "Bearer";
 
     private readonly JwtSettings _jwtSettings;
+    private readonly ITokenRevocationService _tokenRevocationService;
 
     public JwtAuthenticationHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
-        IOptions<JwtSettings> jwtSettings)
+        IOptions<JwtSettings> jwtSettings,
+        ITokenRevocationService tokenRevocationService)
         : base(options, logger, encoder)
     {
         _jwtSettings = jwtSettings.Value;
+        _tokenRevocationService = tokenRevocationService;
     }
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -84,6 +88,13 @@ public sealed class JwtAuthenticationHandler : AuthenticationHandler<Authenticat
                 return Task.FromResult(AuthenticateResult.Fail("El token ha expirado."));
             }
 
+            if (root.TryGetProperty("jti", out var jtiCheckEl) &&
+                jtiCheckEl.GetString() is { } jtiCheck &&
+                _tokenRevocationService.IsRevoked(jtiCheck))
+            {
+                return Task.FromResult(AuthenticateResult.Fail("La sesión ha sido cerrada."));
+            }
+
             if (!root.TryGetProperty("iss", out var issEl) || issEl.GetString() != _jwtSettings.Issuer)
             {
                 return Task.FromResult(AuthenticateResult.Fail("Emisor inválido."));
@@ -94,7 +105,15 @@ public sealed class JwtAuthenticationHandler : AuthenticationHandler<Authenticat
                 return Task.FromResult(AuthenticateResult.Fail("Audiencia inválida."));
             }
 
-            var claims = new List<Claim>();
+            var claims = new List<Claim>
+            {
+                new("exp", expEl.GetInt64().ToString())
+            };
+
+            if (root.TryGetProperty("jti", out var jtiEl) && jtiEl.GetString() is { } jti)
+            {
+                claims.Add(new Claim("jti", jti));
+            }
 
             if (root.TryGetProperty("sub", out var subEl) && subEl.GetString() is { } sub)
             {
@@ -111,7 +130,7 @@ public sealed class JwtAuthenticationHandler : AuthenticationHandler<Authenticat
                 claims.Add(new Claim(ClaimTypes.Email, email));
             }
 
-            if (root.TryGetProperty("role", out var rolesEl) && rolesEl.ValueKind == JsonValueKind.Array)
+            if (root.TryGetProperty("roles", out var rolesEl) && rolesEl.ValueKind == JsonValueKind.Array)
             {
                 foreach (var r in rolesEl.EnumerateArray())
                 {
@@ -122,13 +141,13 @@ public sealed class JwtAuthenticationHandler : AuthenticationHandler<Authenticat
                 }
             }
 
-            if (root.TryGetProperty("permiso", out var permsEl) && permsEl.ValueKind == JsonValueKind.Array)
+            if (root.TryGetProperty("permissions", out var permsEl) && permsEl.ValueKind == JsonValueKind.Array)
             {
                 foreach (var p in permsEl.EnumerateArray())
                 {
                     if (p.GetString() is { } permCode)
                     {
-                        claims.Add(new Claim("permiso", permCode));
+                        claims.Add(new Claim("permissions", permCode));
                     }
                 }
             }

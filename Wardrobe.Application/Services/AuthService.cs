@@ -43,7 +43,7 @@ public class AuthService : IAuthService
             MapearUsuario(usuario, roles, permisos));
     }
 
-    public async Task<UsuarioAutenticadoResponse?> GetCurrentUserAsync(
+    public async Task<AuthenticatedUserResponse?> GetCurrentUserAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
     {
@@ -76,7 +76,7 @@ public class AuthService : IAuthService
         return (roles, permisos);
     }
 
-    private static UsuarioAutenticadoResponse MapearUsuario(
+    private static AuthenticatedUserResponse MapearUsuario(
         Usuario usuario,
         IReadOnlyCollection<string> roles,
         IReadOnlyCollection<string> permisos) =>

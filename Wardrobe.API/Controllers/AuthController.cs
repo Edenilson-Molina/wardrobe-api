@@ -13,13 +13,16 @@ public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
     private readonly IValidator<LoginRequest> _loginValidator;
+    private readonly ITokenRevocationService _tokenRevocationService;
 
     public AuthController(
         IAuthService authService,
-        IValidator<LoginRequest> loginValidator)
+        IValidator<LoginRequest> loginValidator,
+        ITokenRevocationService tokenRevocationService)
     {
         _authService = authService;
         _loginValidator = loginValidator;
+        _tokenRevocationService = tokenRevocationService;
     }
 
     [HttpPost("login")]
@@ -49,7 +52,7 @@ public class AuthController : ControllerBase
 
     [HttpGet("me")]
     [Authorize]
-    public async Task<ActionResult<UsuarioAutenticadoResponse>> Me(CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthenticatedUserResponse>> Me(CancellationToken cancellationToken)
     {
         var sub = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!Guid.TryParse(sub, out var userId))
@@ -64,5 +67,24 @@ public class AuthController : ControllerBase
         }
 
         return Ok(usuario);
+    }
+
+    [HttpPost("logout")]
+    [Authorize]
+    public IActionResult Logout()
+    {
+        var jti = User.FindFirstValue("jti");
+        var expRaw = User.FindFirstValue("exp");
+
+        if (!string.IsNullOrWhiteSpace(jti))
+        {
+            var expiresAt = long.TryParse(expRaw, out var expUnix)
+                ? DateTimeOffset.FromUnixTimeSeconds(expUnix)
+                : DateTimeOffset.UtcNow.AddHours(8);
+
+            _tokenRevocationService.Revoke(jti, expiresAt);
+        }
+
+        return Ok(new { message = "Sesión cerrada correctamente." });
     }
 }
