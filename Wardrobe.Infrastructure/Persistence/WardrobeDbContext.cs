@@ -12,6 +12,11 @@ public class WardrobeDbContext : DbContext
     public DbSet<Permiso> Permisos => Set<Permiso>();
     public DbSet<UsuarioRol> UsuariosRoles => Set<UsuarioRol>();
     public DbSet<RolPermiso> RolPermisos => Set<RolPermiso>();
+    public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<Destinatario> Destinatarios => Set<Destinatario>();
+    public DbSet<TipoPrenda> TiposPrenda => Set<TipoPrenda>();
+    public DbSet<EsquemaMedida> EsquemasMedidas => Set<EsquemaMedida>();
+    public DbSet<MedidaDestinatario> MedidasDestinatario => Set<MedidaDestinatario>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

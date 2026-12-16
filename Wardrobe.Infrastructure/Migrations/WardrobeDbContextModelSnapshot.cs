@@ -22,6 +22,219 @@ namespace Wardrobe.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Wardrobe.Core.Entities.Cliente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AutorizadoSinAnticipo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("Nombre");
+
+                    b.HasIndex("Telefono");
+
+                    b.ToTable("Clientes", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.Destinatario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClienteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Relacion")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId", "Nombre");
+
+                    b.ToTable("Destinatarios", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.EsquemaMedida", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CamposRequeridos")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TipoPrendaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Unidad")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TipoPrendaId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("EsquemasMedidas", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.MedidaDestinatario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DestinatarioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EsquemaMedidaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaToma")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LugarToma")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("TipoPrendaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TomadoPorUsuarioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Unidad")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Valores")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("VersionEsquema")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EsquemaMedidaId");
+
+                    b.HasIndex("TipoPrendaId");
+
+                    b.HasIndex("DestinatarioId", "TipoPrendaId", "FechaToma");
+
+                    b.ToTable("MedidasDestinatario", (string)null);
+                });
+
             modelBuilder.Entity("Wardrobe.Core.Entities.Permiso", b =>
                 {
                     b.Property<Guid>("Id")
@@ -85,6 +298,50 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.ToTable("RolPermisos", (string)null);
                 });
 
+            modelBuilder.Entity("Wardrobe.Core.Entities.TipoPrenda", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<decimal>("PrecioBase")
+                        .HasColumnType("numeric(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("TiposPrenda", (string)null);
+                });
+
             modelBuilder.Entity("Wardrobe.Core.Entities.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -142,6 +399,55 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.ToTable("UsuarioRoles", (string)null);
                 });
 
+            modelBuilder.Entity("Wardrobe.Core.Entities.Destinatario", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.Cliente", "Cliente")
+                        .WithMany("Destinatarios")
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.EsquemaMedida", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.TipoPrenda", "TipoPrenda")
+                        .WithMany("Esquemas")
+                        .HasForeignKey("TipoPrendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TipoPrenda");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.MedidaDestinatario", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.Destinatario", "Destinatario")
+                        .WithMany("Medidas")
+                        .HasForeignKey("DestinatarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Wardrobe.Core.Entities.EsquemaMedida", "EsquemaMedida")
+                        .WithMany()
+                        .HasForeignKey("EsquemaMedidaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Wardrobe.Core.Entities.TipoPrenda", "TipoPrenda")
+                        .WithMany()
+                        .HasForeignKey("TipoPrendaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Destinatario");
+
+                    b.Navigation("EsquemaMedida");
+
+                    b.Navigation("TipoPrenda");
+                });
+
             modelBuilder.Entity("Wardrobe.Core.Entities.RolPermiso", b =>
                 {
                     b.HasOne("Wardrobe.Core.Entities.Permiso", "Permiso")
@@ -180,6 +486,16 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("Wardrobe.Core.Entities.Cliente", b =>
+                {
+                    b.Navigation("Destinatarios");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.Destinatario", b =>
+                {
+                    b.Navigation("Medidas");
+                });
+
             modelBuilder.Entity("Wardrobe.Core.Entities.Permiso", b =>
                 {
                     b.Navigation("RolPermisos");
@@ -190,6 +506,11 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Navigation("rolPermisos");
 
                     b.Navigation("usuarioRoles");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TipoPrenda", b =>
+                {
+                    b.Navigation("Esquemas");
                 });
 
             modelBuilder.Entity("Wardrobe.Core.Entities.Usuario", b =>

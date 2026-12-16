@@ -54,6 +54,7 @@ using (var scope = app.Services.CreateScope())
     await dbContext.Database.MigrateAsync();
     var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasherService>();
     await SecuritySeeder.SeedAsync(dbContext, passwordHasher);
+    await CatalogoSeeder.SeedAsync(dbContext);
 }
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
