@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IClienteRepository, ClienteRepository>();
         services.AddScoped<ITipoPrendaRepository, TipoPrendaRepository>();
+        services.AddScoped<ICotizacionRepository, CotizacionRepository>();
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
 
         services.Configure<JwtSettings>(opts =>
         {
