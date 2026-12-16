@@ -1,3 +1,5 @@
+using Wardrobe.Core.Enums;
+
 namespace Wardrobe.Application.Dtos.Catalogo;
 
 public sealed record EsquemaMedidaResponse(
@@ -11,6 +13,7 @@ public sealed record TipoPrendaResponse(
     Guid Id,
     string Nombre,
     string Codigo,
+    GeneroPrenda Genero,
     decimal PrecioBase,
     bool Activo,
     EsquemaMedidaResponse? EsquemaActivo);

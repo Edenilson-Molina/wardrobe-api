@@ -83,6 +83,7 @@ public class CatalogoService : ICatalogoService
             tipo.Id,
             tipo.Nombre,
             tipo.Codigo,
+            tipo.Genero,
             tipo.PrecioBase,
             tipo.Activo,
             esquema is null

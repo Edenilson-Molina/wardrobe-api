@@ -39,3 +39,10 @@ public enum ComplejidadDiseno
     Media = 1,
     Alta = 2
 }
+
+public enum GeneroPrenda
+{
+    Hombre = 0,
+    Mujer = 1,
+    Unisex = 2
+}
