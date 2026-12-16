@@ -591,6 +591,13 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Genero")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Hombre");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(120)

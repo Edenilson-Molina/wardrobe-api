@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Wardrobe.Core.Entities;
+using Wardrobe.Core.Enums;
 
 namespace Wardrobe.Infrastructure.Persistence;
 
@@ -16,9 +17,9 @@ public static class CatalogoSeeder
             .Include(t => t.Esquemas)
             .ToDictionaryAsync(t => t.Codigo, StringComparer.OrdinalIgnoreCase, cancellationToken);
 
-        if (!existentes.ContainsKey("PANTALON_HOMBRE"))
+        if (!existentes.TryGetValue("PANTALON_HOMBRE", out var pantalon))
         {
-            var pantalon = new TipoPrenda("Pantalón (hombre)", "PANTALON_HOMBRE", 10.00m);
+            pantalon = new TipoPrenda("Pantalón", "PANTALON_HOMBRE", 10.00m, GeneroPrenda.Hombre);
             pantalon.AgregarEsquema(
                 version: 1,
                 camposRequeridos: ["cintura", "cadera", "tiro", "largo_pierna", "ruedo"],
@@ -26,16 +27,24 @@ public static class CatalogoSeeder
 
             context.TiposPrenda.Add(pantalon);
         }
-
-        if (!existentes.ContainsKey("CAMISA_HOMBRE"))
+        else if (pantalon.Nombre != "Pantalón" || pantalon.Genero != GeneroPrenda.Hombre)
         {
-            var camisa = new TipoPrenda("Camisa (hombre)", "CAMISA_HOMBRE", 7.00m);
+            pantalon.ActualizarPresentacion("Pantalón", GeneroPrenda.Hombre);
+        }
+
+        if (!existentes.TryGetValue("CAMISA_HOMBRE", out var camisa))
+        {
+            camisa = new TipoPrenda("Camisa", "CAMISA_HOMBRE", 7.00m, GeneroPrenda.Hombre);
             camisa.AgregarEsquema(
                 version: 1,
                 camposRequeridos: ["cuello", "pecho", "cintura", "hombros", "largo_manga", "largo_total", "sisa"],
                 unidad: "cm");
 
             context.TiposPrenda.Add(camisa);
+        }
+        else if (camisa.Nombre != "Camisa" || camisa.Genero != GeneroPrenda.Hombre)
+        {
+            camisa.ActualizarPresentacion("Camisa", GeneroPrenda.Hombre);
         }
 
         await context.SaveChangesAsync(cancellationToken);

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Wardrobe.Core.Entities;
+using Wardrobe.Core.Enums;
 
 namespace Wardrobe.Infrastructure.Persistence.Configurations;
 
@@ -15,6 +16,11 @@ public class TipoPrendaConfiguration : IEntityTypeConfiguration<TipoPrenda>
         builder.Property(t => t.Nombre).IsRequired().HasMaxLength(120);
         builder.Property(t => t.Codigo).IsRequired().HasMaxLength(60);
         builder.HasIndex(t => t.Codigo).IsUnique();
+        builder.Property(t => t.Genero)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(GeneroPrenda.Hombre)
+            .IsRequired();
 
         builder.Property(t => t.PrecioBase).IsRequired().HasColumnType("numeric(12,2)");
         builder.Property(t => t.Activo).IsRequired().HasDefaultValue(true);
