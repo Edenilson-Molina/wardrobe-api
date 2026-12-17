@@ -62,4 +62,16 @@ public class PedidosController : ControllerBase
 
         return CreatedAtAction(nameof(GetById), new { id }, nota);
     }
+
+    [HttpPost("{id:guid}/habilitar-produccion")]
+    public async Task<ActionResult<PedidoDetalleResponse>> HabilitarProduccion(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        var usuarioId = Guid.TryParse(sub, out var parsed) ? parsed : (Guid?)null;
+
+        var pedido = await _pedidoService.HabilitarProduccionAsync(id, usuarioId, cancellationToken);
+        return Ok(pedido);
+    }
 }
