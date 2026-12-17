@@ -1,5 +1,6 @@
 using Wardrobe.Application.Dtos.Pedidos;
 using Wardrobe.Application.Interfaces;
+using Wardrobe.Core.Common;
 using Wardrobe.Core.Enums;
 using Wardrobe.Core.Exceptions;
 using Wardrobe.Core.Interfaces;
@@ -9,10 +10,12 @@ namespace Wardrobe.Application.Services;
 public class PedidoService : IPedidoService
 {
     private readonly IPedidoRepository _pedidoRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public PedidoService(IPedidoRepository pedidoRepository)
+    public PedidoService(IPedidoRepository pedidoRepository, IUnitOfWork unitOfWork)
     {
         _pedidoRepository = pedidoRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<IReadOnlyList<PedidoResumenResponse>> ListAsync(
@@ -45,5 +48,26 @@ public class PedidoService : IPedidoService
             ?? throw new NotFoundException("El pedido solicitado no existe.");
 
         return CotizacionService.MapPedidoDetalle(pedido);
+    }
+
+    public async Task<PedidoObservacionResponse> AgregarObservacionAsync(
+        Guid id,
+        AgregarObservacionPedidoRequest request,
+        string? autorNombre,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default)
+    {
+        var pedido = await _pedidoRepository.GetByIdWithPrendasAsync(id, cancellationToken)
+            ?? throw new NotFoundException("El pedido solicitado no existe.");
+
+        var nota = pedido.AgregarObservacionSeguimiento(request.Contenido, autorNombre, usuarioId);
+        await _pedidoRepository.AddObservacionAsync(nota, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return new PedidoObservacionResponse(
+            nota.Id,
+            nota.Contenido,
+            nota.AutorNombre,
+            nota.FechaCreacion);
     }
 }

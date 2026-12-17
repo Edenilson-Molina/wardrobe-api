@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wardrobe.Application.Dtos.Pedidos;
@@ -35,5 +37,29 @@ public class PedidosController : ControllerBase
     {
         var item = await _pedidoService.GetByIdAsync(id, cancellationToken);
         return Ok(item);
+    }
+
+    [HttpPost("{id:guid}/observaciones")]
+    public async Task<ActionResult<PedidoObservacionResponse>> AgregarObservacion(
+        Guid id,
+        [FromBody] AgregarObservacionPedidoRequest request,
+        [FromServices] IValidator<AgregarObservacionPedidoRequest> validator,
+        CancellationToken cancellationToken)
+    {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        var usuarioId = Guid.TryParse(sub, out var parsed) ? parsed : (Guid?)null;
+        var autorNombre = User.FindFirstValue(ClaimTypes.Name)
+            ?? User.FindFirstValue("name")
+            ?? User.FindFirstValue(ClaimTypes.Email);
+
+        var nota = await _pedidoService.AgregarObservacionAsync(
+            id,
+            request,
+            autorNombre,
+            usuarioId,
+            cancellationToken);
+
+        return CreatedAtAction(nameof(GetById), new { id }, nota);
     }
 }

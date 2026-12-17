@@ -303,6 +303,15 @@ public class CotizacionService : ICotizacionService
                     ? null
                     : JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(pp.MedidasSnapshotJson),
                 pp.Notas
-            )).ToList()
+            )).ToList(),
+            p.NotasSeguimiento
+                .OrderByDescending(n => n.FechaCreacion)
+                .Select(n => new PedidoObservacionResponse(
+                    n.Id,
+                    n.Contenido,
+                    n.AutorNombre,
+                    n.FechaCreacion
+                ))
+                .ToList()
         );
 }

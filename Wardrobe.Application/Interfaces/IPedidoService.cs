@@ -13,4 +13,11 @@ public interface IPedidoService
     Task<PedidoDetalleResponse> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default);
+
+    Task<PedidoObservacionResponse> AgregarObservacionAsync(
+        Guid id,
+        AgregarObservacionPedidoRequest request,
+        string? autorNombre,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default);
 }

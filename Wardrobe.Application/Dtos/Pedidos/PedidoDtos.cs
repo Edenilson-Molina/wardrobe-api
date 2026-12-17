@@ -34,6 +34,15 @@ public record PedidoPrendaResponse(
     string? Notas
 );
 
+public record PedidoObservacionResponse(
+    Guid Id,
+    string Contenido,
+    string? AutorNombre,
+    DateTimeOffset FechaCreacion
+);
+
+public record AgregarObservacionPedidoRequest(string Contenido);
+
 public record PedidoDetalleResponse(
     Guid Id,
     string Correlativo,
@@ -47,5 +56,6 @@ public record PedidoDetalleResponse(
     decimal TotalAcordado,
     string? Observaciones,
     DateTimeOffset FechaCreacion,
-    IReadOnlyList<PedidoPrendaResponse> Prendas
+    IReadOnlyList<PedidoPrendaResponse> Prendas,
+    IReadOnlyList<PedidoObservacionResponse> NotasSeguimiento
 );
