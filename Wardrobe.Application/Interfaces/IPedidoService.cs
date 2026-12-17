@@ -20,4 +20,9 @@ public interface IPedidoService
         string? autorNombre,
         Guid? usuarioId,
         CancellationToken cancellationToken = default);
+
+    Task<PedidoDetalleResponse> HabilitarProduccionAsync(
+        Guid id,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default);
 }

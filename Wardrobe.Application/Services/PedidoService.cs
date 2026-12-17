@@ -24,20 +24,28 @@ public class PedidoService : IPedidoService
         CancellationToken cancellationToken = default)
     {
         var pedidos = await _pedidoRepository.ListAsync(estado, query, cancellationToken);
-        return pedidos.Select(p => new PedidoResumenResponse(
-            p.Id,
-            p.Correlativo,
-            p.CotizacionId,
-            p.ClienteId,
-            p.Cliente.Nombre,
-            p.Estado,
-            p.FechaPrometida,
-            p.FechaEstimada,
-            p.AnticipoAcordado,
-            p.TotalAcordado,
-            p.Prendas.Count,
-            p.FechaCreacion
-        )).ToList();
+        return pedidos.Select(p =>
+        {
+            var autorizadoSinAnticipo = p.Cliente?.AutorizadoSinAnticipo ?? false;
+            return new PedidoResumenResponse(
+                p.Id,
+                p.Correlativo,
+                p.CotizacionId,
+                p.ClienteId,
+                p.Cliente?.Nombre ?? string.Empty,
+                p.Estado,
+                p.FechaPrometida,
+                p.FechaEstimada,
+                p.AnticipoAcordado,
+                p.TotalAcordado,
+                p.Prendas.Count,
+                p.FechaCreacion,
+                p.CalcularTotalPagado(),
+                p.CalcularSaldoPendiente(),
+                autorizadoSinAnticipo,
+                p.PuedeIniciarProduccion(autorizadoSinAnticipo)
+            );
+        }).ToList();
     }
 
     public async Task<PedidoDetalleResponse> GetByIdAsync(
@@ -69,5 +77,20 @@ public class PedidoService : IPedidoService
             nota.Contenido,
             nota.AutorNombre,
             nota.FechaCreacion);
+    }
+
+    public async Task<PedidoDetalleResponse> HabilitarProduccionAsync(
+        Guid id,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default)
+    {
+        var pedido = await _pedidoRepository.GetByIdWithPrendasAsync(id, cancellationToken)
+            ?? throw new NotFoundException("El pedido solicitado no existe.");
+
+        var autorizadoSinAnticipo = pedido.Cliente?.AutorizadoSinAnticipo ?? false;
+        pedido.HabilitarProduccion(autorizadoSinAnticipo, usuarioId);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return CotizacionService.MapPedidoDetalle(pedido);
     }
 }

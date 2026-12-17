@@ -15,7 +15,11 @@ public record PedidoResumenResponse(
     decimal AnticipoAcordado,
     decimal TotalAcordado,
     int CantidadPrendas,
-    DateTimeOffset FechaCreacion
+    DateTimeOffset FechaCreacion,
+    decimal TotalPagado = 0m,
+    decimal SaldoPendiente = 0m,
+    bool ClienteAutorizadoSinAnticipo = false,
+    bool PuedeIniciarProduccion = false
 );
 
 public record PedidoPrendaResponse(
@@ -57,5 +61,9 @@ public record PedidoDetalleResponse(
     string? Observaciones,
     DateTimeOffset FechaCreacion,
     IReadOnlyList<PedidoPrendaResponse> Prendas,
-    IReadOnlyList<PedidoObservacionResponse> NotasSeguimiento
+    IReadOnlyList<PedidoObservacionResponse> NotasSeguimiento,
+    decimal TotalPagado = 0m,
+    decimal SaldoPendiente = 0m,
+    bool ClienteAutorizadoSinAnticipo = false,
+    bool PuedeIniciarProduccion = false
 );

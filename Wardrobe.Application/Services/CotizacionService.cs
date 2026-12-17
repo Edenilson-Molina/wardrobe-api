@@ -312,6 +312,10 @@ public class CotizacionService : ICotizacionService
                     n.AutorNombre,
                     n.FechaCreacion
                 ))
-                .ToList()
+                .ToList(),
+            p.CalcularTotalPagado(),
+            p.CalcularSaldoPendiente(),
+            p.Cliente?.AutorizadoSinAnticipo ?? false,
+            p.PuedeIniciarProduccion(p.Cliente?.AutorizadoSinAnticipo ?? false)
         );
 }
