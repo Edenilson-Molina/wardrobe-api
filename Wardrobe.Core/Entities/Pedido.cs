@@ -23,6 +23,9 @@ public class Pedido : BaseEntity
     public IReadOnlyCollection<PedidoObservacion> NotasSeguimiento => _notasSeguimiento.AsReadOnly();
     private readonly List<PedidoObservacion> _notasSeguimiento = new();
 
+    public IReadOnlyCollection<Pago> Pagos => _pagos.AsReadOnly();
+    private readonly List<Pago> _pagos = new();
+
     private Pedido() { }
 
     public Pedido(
@@ -107,6 +110,56 @@ public class Pedido : BaseEntity
         _notasSeguimiento.Add(nota);
         RegistrarActualizacion(usuarioId);
         return nota;
+    }
+
+    public decimal CalcularTotalPagado() =>
+        decimal.Round(
+            _pagos.Where(p => p.Estado == EstadoPago.Confirmado).Sum(p => p.Monto),
+            2,
+            MidpointRounding.AwayFromZero);
+
+    public decimal CalcularSaldoPendiente()
+    {
+        var pendiente = TotalAcordado - CalcularTotalPagado();
+        return pendiente > 0m ? decimal.Round(pendiente, 2, MidpointRounding.AwayFromZero) : 0m;
+    }
+
+    public bool PuedeIniciarProduccion(bool clientePermitirSinAnticipo)
+    {
+        if (Estado != EstadoPedido.Confirmado)
+        {
+            return false;
+        }
+
+        if (clientePermitirSinAnticipo)
+        {
+            return true;
+        }
+
+        var totalPagado = CalcularTotalPagado();
+        if (AnticipoAcordado > 0m)
+        {
+            return totalPagado >= AnticipoAcordado;
+        }
+
+        return totalPagado > 0m;
+    }
+
+    public void HabilitarProduccion(bool clientePermitirSinAnticipo, Guid? usuarioId = null)
+    {
+        if (Estado != EstadoPedido.Confirmado)
+        {
+            throw new DomainException("Solo los pedidos confirmados pueden habilitarse a producción.");
+        }
+
+        if (!PuedeIniciarProduccion(clientePermitirSinAnticipo))
+        {
+            throw new DomainException(
+                "El pedido requiere cubrir el anticipo acordado o contar con autorización para iniciar sin anticipo.");
+        }
+
+        Estado = EstadoPedido.EnProduccion;
+        RegistrarActualizacion(usuarioId);
     }
 
     public static DateTimeOffset CalcularFechaMinimaEntrega(DateTimeOffset desdeUtc, int diasHabilesMinimos = 3)
