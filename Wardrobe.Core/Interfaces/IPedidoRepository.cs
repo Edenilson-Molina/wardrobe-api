@@ -12,4 +12,5 @@ public interface IPedidoRepository
         CancellationToken cancellationToken = default);
     Task<string> GenerateNextCorrelativoAsync(int year, CancellationToken cancellationToken = default);
     Task AddAsync(Pedido pedido, CancellationToken cancellationToken = default);
+    Task AddObservacionAsync(PedidoObservacion observacion, CancellationToken cancellationToken = default);
 }

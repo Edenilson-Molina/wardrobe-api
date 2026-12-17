@@ -20,6 +20,9 @@ public class Pedido : BaseEntity
     public IReadOnlyCollection<PedidoPrenda> Prendas => _prendas.AsReadOnly();
     private readonly List<PedidoPrenda> _prendas = new();
 
+    public IReadOnlyCollection<PedidoObservacion> NotasSeguimiento => _notasSeguimiento.AsReadOnly();
+    private readonly List<PedidoObservacion> _notasSeguimiento = new();
+
     private Pedido() { }
 
     public Pedido(
@@ -93,6 +96,17 @@ public class Pedido : BaseEntity
 
         RegistrarActualizacion(usuarioId);
         return prenda;
+    }
+
+    public PedidoObservacion AgregarObservacionSeguimiento(
+        string contenido,
+        string? autorNombre = null,
+        Guid? usuarioId = null)
+    {
+        var nota = new PedidoObservacion(Id, contenido, autorNombre, usuarioId);
+        _notasSeguimiento.Add(nota);
+        RegistrarActualizacion(usuarioId);
+        return nota;
     }
 
     public static DateTimeOffset CalcularFechaMinimaEntrega(DateTimeOffset desdeUtc, int diasHabilesMinimos = 3)

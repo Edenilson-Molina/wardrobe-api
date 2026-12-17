@@ -19,6 +19,7 @@ public class PedidoRepository : IPedidoRepository
         return await _dbContext.Pedidos
             .Include(p => p.Cliente)
             .Include(p => p.Prendas)
+            .Include(p => p.NotasSeguimiento)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
@@ -75,5 +76,10 @@ public class PedidoRepository : IPedidoRepository
     public async Task AddAsync(Pedido pedido, CancellationToken cancellationToken = default)
     {
         await _dbContext.Pedidos.AddAsync(pedido, cancellationToken);
+    }
+
+    public async Task AddObservacionAsync(PedidoObservacion observacion, CancellationToken cancellationToken = default)
+    {
+        await _dbContext.PedidoObservaciones.AddAsync(observacion, cancellationToken);
     }
 }
