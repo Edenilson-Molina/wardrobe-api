@@ -38,5 +38,12 @@ public class PedidoConfiguration : IEntityTypeConfiguration<Pedido>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.Navigation(p => p.NotasSeguimiento).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasMany(p => p.Pagos)
+            .WithOne(pg => pg.Pedido)
+            .HasForeignKey(pg => pg.PedidoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Navigation(p => p.Pagos).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

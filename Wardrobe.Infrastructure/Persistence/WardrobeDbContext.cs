@@ -22,6 +22,10 @@ public class WardrobeDbContext : DbContext
     public DbSet<Pedido> Pedidos => Set<Pedido>();
     public DbSet<PedidoPrenda> PedidoPrendas => Set<PedidoPrenda>();
     public DbSet<PedidoObservacion> PedidoObservaciones => Set<PedidoObservacion>();
+    public DbSet<Pago> Pagos => Set<Pago>();
+    public DbSet<CompraMaterial> ComprasMaterial => Set<CompraMaterial>();
+    public DbSet<CompraMaterialDetalle> CompraMaterialDetalles => Set<CompraMaterialDetalle>();
+    public DbSet<AsignacionMaterial> AsignacionesMaterial => Set<AsignacionMaterial>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

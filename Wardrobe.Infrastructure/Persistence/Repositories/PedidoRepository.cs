@@ -20,6 +20,7 @@ public class PedidoRepository : IPedidoRepository
             .Include(p => p.Cliente)
             .Include(p => p.Prendas)
             .Include(p => p.NotasSeguimiento)
+            .Include(p => p.Pagos)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
@@ -32,6 +33,7 @@ public class PedidoRepository : IPedidoRepository
             .AsNoTracking()
             .Include(p => p.Cliente)
             .Include(p => p.Prendas)
+            .Include(p => p.Pagos)
             .AsQueryable();
 
         if (estado.HasValue)
