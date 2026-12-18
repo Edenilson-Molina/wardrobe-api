@@ -21,6 +21,9 @@ public class PedidoPrenda : BaseEntity
     public string? MedidasSnapshotJson { get; private set; }
     public string? Notas { get; private set; }
 
+    public IReadOnlyCollection<TareaProduccion> Tareas => _tareas.AsReadOnly();
+    private readonly List<TareaProduccion> _tareas = new();
+
     private PedidoPrenda() { }
 
     public PedidoPrenda(
@@ -60,5 +63,33 @@ public class PedidoPrenda : BaseEntity
         Estado = EstadoPrendaPedido.Pendiente;
 
         RegistrarCreacion(usuarioId);
+    }
+
+    public void ActualizarEstadoDesdeTareas(
+        IReadOnlyCollection<TareaProduccion> tareas,
+        Guid? usuarioId = null)
+    {
+        if (tareas.Count == 0)
+        {
+            return;
+        }
+
+        if (tareas.All(t => t.Estado is EstadoTareaProduccion.Completada or EstadoTareaProduccion.NoRequerida))
+        {
+            Estado = EstadoPrendaPedido.Terminada;
+        }
+        else if (tareas.Any(t => t.Estado is EstadoTareaProduccion.EnProgreso
+            or EstadoTareaProduccion.Pausada
+            or EstadoTareaProduccion.Completada
+            or EstadoTareaProduccion.NoRequerida))
+        {
+            Estado = EstadoPrendaPedido.EnProduccion;
+        }
+        else
+        {
+            Estado = EstadoPrendaPedido.Pendiente;
+        }
+
+        RegistrarActualizacion(usuarioId);
     }
 }

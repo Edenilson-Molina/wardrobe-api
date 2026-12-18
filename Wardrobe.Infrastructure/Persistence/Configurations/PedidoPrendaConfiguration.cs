@@ -26,5 +26,7 @@ public class PedidoPrendaConfiguration : IEntityTypeConfiguration<PedidoPrenda>
             .WithMany()
             .HasForeignKey(pp => pp.DestinatarioId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Navigation(pp => pp.Tareas).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

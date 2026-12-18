@@ -162,6 +162,25 @@ public class Pedido : BaseEntity
         RegistrarActualizacion(usuarioId);
     }
 
+    public void RecalcularEstadoDesdePrendas(Guid? usuarioId = null)
+    {
+        if (Estado != EstadoPedido.EnProduccion && Estado != EstadoPedido.Terminado)
+        {
+            return;
+        }
+
+        if (_prendas.Count > 0 && _prendas.All(p => p.Estado == EstadoPrendaPedido.Terminada))
+        {
+            Estado = EstadoPedido.Terminado;
+        }
+        else
+        {
+            Estado = EstadoPedido.EnProduccion;
+        }
+
+        RegistrarActualizacion(usuarioId);
+    }
+
     public static DateTimeOffset CalcularFechaMinimaEntrega(DateTimeOffset desdeUtc, int diasHabilesMinimos = 3)
     {
         var cursor = desdeUtc;

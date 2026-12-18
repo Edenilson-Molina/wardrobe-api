@@ -10,11 +10,16 @@ namespace Wardrobe.Application.Services;
 public class PedidoService : IPedidoService
 {
     private readonly IPedidoRepository _pedidoRepository;
+    private readonly IProduccionService _produccionService;
     private readonly IUnitOfWork _unitOfWork;
 
-    public PedidoService(IPedidoRepository pedidoRepository, IUnitOfWork unitOfWork)
+    public PedidoService(
+        IPedidoRepository pedidoRepository,
+        IProduccionService produccionService,
+        IUnitOfWork unitOfWork)
     {
         _pedidoRepository = pedidoRepository;
+        _produccionService = produccionService;
         _unitOfWork = unitOfWork;
     }
 
@@ -89,6 +94,7 @@ public class PedidoService : IPedidoService
 
         var autorizadoSinAnticipo = pedido.Cliente?.AutorizadoSinAnticipo ?? false;
         pedido.HabilitarProduccion(autorizadoSinAnticipo, usuarioId);
+        await _produccionService.GenerarTareasIdempotenteParaPedidoAsync(pedido, usuarioId, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return CotizacionService.MapPedidoDetalle(pedido);
