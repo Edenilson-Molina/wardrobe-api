@@ -1,23 +1,28 @@
+using Wardrobe.Core.Enums;
+
 namespace Wardrobe.Application.Dtos.Clientes;
 
 public sealed record CrearClienteRequest(
     string Nombre,
     string? Telefono,
     string? Email,
-    string? Notas);
+    string? Notas,
+    GeneroPrenda? Genero = null);
 
 public sealed record ActualizarClienteRequest(
     string Nombre,
     string? Telefono,
     string? Email,
-    string? Notas);
+    string? Notas,
+    GeneroPrenda? Genero = null);
 
 public sealed record AutorizarSinAnticipoRequest(bool Autorizado);
 
 public sealed record CrearDestinatarioRequest(
     string Nombre,
     string? Relacion,
-    string? Notas);
+    string? Notas,
+    GeneroPrenda? Genero = null);
 
 public sealed record RegistrarMedidaRequest(
     Guid TipoPrendaId,
@@ -31,7 +36,8 @@ public sealed record ClienteResumenResponse(
     string? Telefono,
     string? Email,
     bool AutorizadoSinAnticipo,
-    int CantidadDestinatarios);
+    int CantidadDestinatarios,
+    GeneroPrenda? Genero = null);
 
 public sealed record MedidaDestinatarioResponse(
     Guid Id,
@@ -49,7 +55,8 @@ public sealed record DestinatarioDetalleResponse(
     string Nombre,
     string? Relacion,
     string? Notas,
-    IReadOnlyList<MedidaDestinatarioResponse> Medidas);
+    IReadOnlyList<MedidaDestinatarioResponse> Medidas,
+    GeneroPrenda? Genero = null);
 
 public sealed record ClienteDetalleResponse(
     Guid Id,
@@ -58,4 +65,5 @@ public sealed record ClienteDetalleResponse(
     string? Email,
     string? Notas,
     bool AutorizadoSinAnticipo,
-    IReadOnlyList<DestinatarioDetalleResponse> Destinatarios);
+    IReadOnlyList<DestinatarioDetalleResponse> Destinatarios,
+    GeneroPrenda? Genero = null);

@@ -1,4 +1,5 @@
 using Wardrobe.Core.Common;
+using Wardrobe.Core.Enums;
 using Wardrobe.Core.Exceptions;
 
 namespace Wardrobe.Core.Entities;
@@ -6,6 +7,7 @@ namespace Wardrobe.Core.Entities;
 public class Cliente : BaseEntity
 {
     public string Nombre { get; private set; } = string.Empty;
+    public GeneroPrenda? Genero { get; private set; }
     public string? Telefono { get; private set; }
     public string? Email { get; private set; }
     public string? Notas { get; private set; }
@@ -22,7 +24,8 @@ public class Cliente : BaseEntity
         string? telefono = null,
         string? email = null,
         string? notas = null,
-        Guid? usuarioId = null)
+        Guid? usuarioId = null,
+        GeneroPrenda? genero = null)
     {
         if (string.IsNullOrWhiteSpace(nombre))
         {
@@ -30,6 +33,7 @@ public class Cliente : BaseEntity
         }
 
         Nombre = nombre.Trim();
+        Genero = genero;
         Telefono = string.IsNullOrWhiteSpace(telefono) ? null : telefono.Trim();
         Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant();
         Notas = string.IsNullOrWhiteSpace(notas) ? null : notas.Trim();
@@ -41,7 +45,8 @@ public class Cliente : BaseEntity
         string? telefono,
         string? email,
         string? notas,
-        Guid? usuarioId = null)
+        Guid? usuarioId = null,
+        GeneroPrenda? genero = null)
     {
         if (string.IsNullOrWhiteSpace(nombre))
         {
@@ -49,6 +54,7 @@ public class Cliente : BaseEntity
         }
 
         Nombre = nombre.Trim();
+        Genero = genero;
         Telefono = string.IsNullOrWhiteSpace(telefono) ? null : telefono.Trim();
         Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant();
         Notas = string.IsNullOrWhiteSpace(notas) ? null : notas.Trim();
@@ -65,9 +71,10 @@ public class Cliente : BaseEntity
         string nombre,
         string? relacion = null,
         string? notas = null,
-        Guid? usuarioId = null)
+        Guid? usuarioId = null,
+        GeneroPrenda? genero = null)
     {
-        var destinatario = new Destinatario(Id, nombre, relacion, notas, usuarioId);
+        var destinatario = new Destinatario(Id, nombre, relacion, notas, usuarioId, genero);
         _destinatarios.Add(destinatario);
         return destinatario;
     }

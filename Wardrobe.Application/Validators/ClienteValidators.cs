@@ -11,6 +11,9 @@ public class CrearClienteValidator : AbstractValidator<CrearClienteRequest>
             .NotEmpty().WithMessage("El nombre del cliente es obligatorio.")
             .MaximumLength(150);
 
+        RuleFor(x => x.Genero)
+            .NotNull().WithMessage("El género del cliente es obligatorio.");
+
         RuleFor(x => x.Telefono)
             .MaximumLength(30)
             .When(x => !string.IsNullOrWhiteSpace(x.Telefono));
@@ -30,6 +33,9 @@ public class ActualizarClienteValidator : AbstractValidator<ActualizarClienteReq
             .NotEmpty().WithMessage("El nombre del cliente es obligatorio.")
             .MaximumLength(150);
 
+        RuleFor(x => x.Genero)
+            .NotNull().WithMessage("El género del cliente es obligatorio.");
+
         RuleFor(x => x.Telefono)
             .MaximumLength(30)
             .When(x => !string.IsNullOrWhiteSpace(x.Telefono));
@@ -48,6 +54,9 @@ public class CrearDestinatarioValidator : AbstractValidator<CrearDestinatarioReq
         RuleFor(x => x.Nombre)
             .NotEmpty().WithMessage("El nombre del destinatario es obligatorio.")
             .MaximumLength(150);
+
+        RuleFor(x => x.Genero)
+            .NotNull().WithMessage("El género del destinatario es obligatorio.");
 
         RuleFor(x => x.Relacion)
             .MaximumLength(80)

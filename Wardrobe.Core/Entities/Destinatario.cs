@@ -1,4 +1,5 @@
 using Wardrobe.Core.Common;
+using Wardrobe.Core.Enums;
 using Wardrobe.Core.Exceptions;
 
 namespace Wardrobe.Core.Entities;
@@ -8,6 +9,7 @@ public class Destinatario : BaseEntity
     public Guid ClienteId { get; private set; }
     public Cliente Cliente { get; private set; } = null!;
     public string Nombre { get; private set; } = string.Empty;
+    public GeneroPrenda? Genero { get; private set; }
     public string? Relacion { get; private set; }
     public string? Notas { get; private set; }
     public bool Activo { get; private set; } = true;
@@ -22,7 +24,8 @@ public class Destinatario : BaseEntity
         string nombre,
         string? relacion = null,
         string? notas = null,
-        Guid? usuarioId = null)
+        Guid? usuarioId = null,
+        GeneroPrenda? genero = null)
     {
         if (clienteId == Guid.Empty)
         {
@@ -36,6 +39,7 @@ public class Destinatario : BaseEntity
 
         ClienteId = clienteId;
         Nombre = nombre.Trim();
+        Genero = genero;
         Relacion = string.IsNullOrWhiteSpace(relacion) ? null : relacion.Trim();
         Notas = string.IsNullOrWhiteSpace(notas) ? null : notas.Trim();
         RegistrarCreacion(usuarioId);
@@ -45,7 +49,8 @@ public class Destinatario : BaseEntity
         string nombre,
         string? relacion,
         string? notas,
-        Guid? usuarioId = null)
+        Guid? usuarioId = null,
+        GeneroPrenda? genero = null)
     {
         if (string.IsNullOrWhiteSpace(nombre))
         {
@@ -53,6 +58,7 @@ public class Destinatario : BaseEntity
         }
 
         Nombre = nombre.Trim();
+        Genero = genero;
         Relacion = string.IsNullOrWhiteSpace(relacion) ? null : relacion.Trim();
         Notas = string.IsNullOrWhiteSpace(notas) ? null : notas.Trim();
         RegistrarActualizacion(usuarioId);

@@ -13,6 +13,9 @@ public class DestinatarioConfiguration : IEntityTypeConfiguration<Destinatario>
         builder.Property(d => d.Id).ValueGeneratedNever();
 
         builder.Property(d => d.Nombre).IsRequired().HasMaxLength(150);
+        builder.Property(d => d.Genero)
+            .HasConversion<string>()
+            .HasMaxLength(20);
         builder.Property(d => d.Relacion).HasMaxLength(80);
         builder.Property(d => d.Notas).HasMaxLength(500);
         builder.Property(d => d.Activo).IsRequired().HasDefaultValue(true);

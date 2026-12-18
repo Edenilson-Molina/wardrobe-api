@@ -13,6 +13,9 @@ public class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
         builder.Property(c => c.Id).ValueGeneratedNever();
 
         builder.Property(c => c.Nombre).IsRequired().HasMaxLength(150);
+        builder.Property(c => c.Genero)
+            .HasConversion<string>()
+            .HasMaxLength(20);
         builder.Property(c => c.Telefono).HasMaxLength(30);
         builder.Property(c => c.Email).HasMaxLength(150);
         builder.Property(c => c.Notas).HasMaxLength(500);

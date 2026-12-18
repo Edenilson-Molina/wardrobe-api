@@ -35,7 +35,8 @@ public class ClienteService : IClienteService
                 c.Telefono,
                 c.Email,
                 c.AutorizadoSinAnticipo,
-                c.Destinatarios.Count))
+                c.Destinatarios.Count,
+                c.Genero))
             .ToList();
     }
 
@@ -59,7 +60,15 @@ public class ClienteService : IClienteService
             request.Telefono,
             request.Email,
             request.Notas,
-            usuarioId);
+            usuarioId,
+            request.Genero);
+
+        cliente.AgregarDestinatario(
+            cliente.Nombre,
+            "Titular",
+            null,
+            usuarioId,
+            cliente.Genero);
 
         await _clienteRepository.AddAsync(cliente, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -81,7 +90,8 @@ public class ClienteService : IClienteService
             request.Telefono,
             request.Email,
             request.Notas,
-            usuarioId);
+            usuarioId,
+            request.Genero);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return MapearDetalle(cliente);
@@ -115,7 +125,8 @@ public class ClienteService : IClienteService
             request.Nombre,
             request.Relacion,
             request.Notas,
-            usuarioId);
+            usuarioId,
+            request.Genero);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return MapearDestinatario(destinatario);
@@ -173,7 +184,8 @@ public class ClienteService : IClienteService
                 .Where(d => d.Activo)
                 .OrderBy(d => d.Nombre)
                 .Select(MapearDestinatario)
-                .ToList());
+                .ToList(),
+            cliente.Genero);
 
     private static DestinatarioDetalleResponse MapearDestinatario(Destinatario destinatario) =>
         new(
@@ -193,5 +205,6 @@ public class ClienteService : IClienteService
                     m.FechaToma,
                     m.LugarToma,
                     m.Notas))
-                .ToList());
+                .ToList(),
+            destinatario.Genero);
 }

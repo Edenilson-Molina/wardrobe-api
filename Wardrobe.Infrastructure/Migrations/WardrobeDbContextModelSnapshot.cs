@@ -98,6 +98,10 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Genero")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -283,6 +287,10 @@ namespace Wardrobe.Infrastructure.Migrations
 
                     b.Property<DateTimeOffset>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Genero")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
@@ -615,6 +623,161 @@ namespace Wardrobe.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Pedido");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.SesionTrabajo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CorregidoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorregidoPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaCorreccion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("Fin")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("Inicio")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MinutosEfectivos")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MotivoCorreccion")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<string>("RegistradoPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid>("TareaProduccionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TareaProduccionId");
+
+                    b.HasIndex("TareaProduccionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SesionesTrabajo_TareaProduccionId_Activa")
+                        .HasFilter("\"Fin\" IS NULL");
+
+                    b.ToTable("SesionesTrabajo", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TareaProduccion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Actividad")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Ciclo")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("CompletadaPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaCompletado")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaOmision")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MotivoOmision")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<Guid?>("OmitidaPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OmitidaPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PedidoPrendaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TareaPredecesoraId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoPrendaId");
+
+                    b.HasIndex("PedidoPrendaId", "Actividad", "Ciclo")
+                        .IsUnique();
+
+                    b.ToTable("TareasProduccion", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.SesionTrabajo", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.TareaProduccion", "TareaProduccion")
+                        .WithMany("Sesiones")
+                        .HasForeignKey("TareaProduccionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TareaProduccion");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TareaProduccion", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.PedidoPrenda", "PedidoPrenda")
+                        .WithMany("Tareas")
+                        .HasForeignKey("PedidoPrendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoPrenda");
                 });
 
             modelBuilder.Entity("Wardrobe.Core.Entities.CompraMaterial", b =>
@@ -1273,6 +1436,161 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Navigation("Pedido");
                 });
 
+            modelBuilder.Entity("Wardrobe.Core.Entities.SesionTrabajo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CorregidoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorregidoPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaCorreccion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("Fin")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("Inicio")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MinutosEfectivos")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MotivoCorreccion")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<string>("RegistradoPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid>("TareaProduccionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TareaProduccionId");
+
+                    b.HasIndex("TareaProduccionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SesionesTrabajo_TareaProduccionId_Activa")
+                        .HasFilter("\"Fin\" IS NULL");
+
+                    b.ToTable("SesionesTrabajo", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TareaProduccion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Actividad")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Ciclo")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("CompletadaPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaCompletado")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaOmision")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MotivoOmision")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<Guid?>("OmitidaPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OmitidaPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PedidoPrendaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TareaPredecesoraId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoPrendaId");
+
+                    b.HasIndex("PedidoPrendaId", "Actividad", "Ciclo")
+                        .IsUnique();
+
+                    b.ToTable("TareasProduccion", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.SesionTrabajo", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.TareaProduccion", "TareaProduccion")
+                        .WithMany("Sesiones")
+                        .HasForeignKey("TareaProduccionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TareaProduccion");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TareaProduccion", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.PedidoPrenda", "PedidoPrenda")
+                        .WithMany("Tareas")
+                        .HasForeignKey("PedidoPrendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoPrenda");
+                });
+
             modelBuilder.Entity("Wardrobe.Core.Entities.CompraMaterial", b =>
                 {
                     b.Navigation("Detalles");
@@ -1577,6 +1895,161 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Navigation("Pedido");
                 });
 
+            modelBuilder.Entity("Wardrobe.Core.Entities.SesionTrabajo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CorregidoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorregidoPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaCorreccion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("Fin")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("Inicio")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MinutosEfectivos")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MotivoCorreccion")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<string>("RegistradoPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid>("TareaProduccionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TareaProduccionId");
+
+                    b.HasIndex("TareaProduccionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SesionesTrabajo_TareaProduccionId_Activa")
+                        .HasFilter("\"Fin\" IS NULL");
+
+                    b.ToTable("SesionesTrabajo", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TareaProduccion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Actividad")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Ciclo")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("CompletadaPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaCompletado")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaOmision")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MotivoOmision")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<Guid?>("OmitidaPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OmitidaPorNombre")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PedidoPrendaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TareaPredecesoraId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoPrendaId");
+
+                    b.HasIndex("PedidoPrendaId", "Actividad", "Ciclo")
+                        .IsUnique();
+
+                    b.ToTable("TareasProduccion", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.SesionTrabajo", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.TareaProduccion", "TareaProduccion")
+                        .WithMany("Sesiones")
+                        .HasForeignKey("TareaProduccionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TareaProduccion");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TareaProduccion", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.PedidoPrenda", "PedidoPrenda")
+                        .WithMany("Tareas")
+                        .HasForeignKey("PedidoPrendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoPrenda");
+                });
+
             modelBuilder.Entity("Wardrobe.Core.Entities.CompraMaterial", b =>
                 {
                     b.Navigation("Detalles");
@@ -1594,6 +2067,16 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Navigation("Pagos");
 
                     b.Navigation("Prendas");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.PedidoPrenda", b =>
+                {
+                    b.Navigation("Tareas");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.TareaProduccion", b =>
+                {
+                    b.Navigation("Sesiones");
                 });
 
             modelBuilder.Entity("Wardrobe.Core.Entities.Permiso", b =>
