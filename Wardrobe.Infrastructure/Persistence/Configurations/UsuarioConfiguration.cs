@@ -18,6 +18,7 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.Property(u => u.UserName).IsRequired().HasMaxLength(150);
         builder.HasIndex(u => u.UserName).IsUnique();
         builder.Property(u => u.Password).IsRequired().HasMaxLength(500);
+        builder.Property(u => u.Activo).IsRequired().HasDefaultValue(true);
         
         builder.HasMany(u => u.UsuarioRoles).WithOne(ur => ur.Usuario).HasForeignKey(ur => ur.UsuarioId);
     }
