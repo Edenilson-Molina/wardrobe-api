@@ -1,6 +1,7 @@
 using Wardrobe.Application.Dtos.Auth;
 using Wardrobe.Application.Interfaces;
 using Wardrobe.Core.Entities;
+using Wardrobe.Core.Exceptions;
 using Wardrobe.Core.Interfaces;
 
 namespace Wardrobe.Application.Services;
@@ -34,6 +35,11 @@ public class AuthService : IAuthService
             return null;
         }
 
+        if (!usuario.Activo)
+        {
+            throw new DomainException("Tu cuenta está desactivada. Contacta al administrador.");
+        }
+
         var (roles, permisos) = ExtraerRolesYPermisos(usuario);
         var (token, expiresAt) = _jwtTokenService.GenerateToken(usuario, roles, permisos);
 
@@ -48,7 +54,7 @@ public class AuthService : IAuthService
         CancellationToken cancellationToken = default)
     {
         var usuario = await _usuarioRepository.GetByIdWithRolesAsync(userId, cancellationToken);
-        if (usuario is null)
+        if (usuario is null || !usuario.Activo)
         {
             return null;
         }
