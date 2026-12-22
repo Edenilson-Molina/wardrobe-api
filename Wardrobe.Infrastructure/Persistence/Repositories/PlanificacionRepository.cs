@@ -39,6 +39,7 @@ public class PlanificacionRepository : IPlanificacionRepository
     public async Task<IReadOnlyList<PlanProduccion>> ListPlanesAsync(
         CancellationToken cancellationToken = default) =>
         await _context.PlanesProduccion
+            .AsSplitQuery()
             .Include(p => p.Prendas)
             .Include(p => p.Bloques)
             .OrderByDescending(p => p.SemanaInicio)
@@ -48,6 +49,7 @@ public class PlanificacionRepository : IPlanificacionRepository
         Guid id,
         CancellationToken cancellationToken = default) =>
         await _context.PlanesProduccion
+            .AsSplitQuery()
             .Include(p => p.Prendas)
                 .ThenInclude(pp => pp.PedidoPrenda)
             .Include(p => p.Bloques)
@@ -62,6 +64,7 @@ public class PlanificacionRepository : IPlanificacionRepository
         DateOnly semanaInicio,
         CancellationToken cancellationToken = default) =>
         await _context.PlanesProduccion
+            .AsSplitQuery()
             .Include(p => p.Prendas)
                 .ThenInclude(pp => pp.PedidoPrenda)
             .Include(p => p.Bloques)

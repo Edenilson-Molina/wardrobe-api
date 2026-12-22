@@ -17,6 +17,7 @@ public class PedidoRepository : IPedidoRepository
     public async Task<Pedido?> GetByIdWithPrendasAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Pedidos
+            .AsSplitQuery()
             .Include(p => p.Cliente)
             .Include(p => p.Prendas)
             .Include(p => p.NotasSeguimiento)
@@ -31,6 +32,7 @@ public class PedidoRepository : IPedidoRepository
     {
         var q = _dbContext.Pedidos
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(p => p.Cliente)
             .Include(p => p.Prendas)
             .Include(p => p.Pagos)
