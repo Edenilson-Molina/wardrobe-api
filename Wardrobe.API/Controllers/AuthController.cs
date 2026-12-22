@@ -69,6 +69,42 @@ public class AuthController : ControllerBase
         return Ok(usuario);
     }
 
+    [HttpPut("me")]
+    [Authorize]
+    public async Task<ActionResult<AuthenticatedUserResponse>> UpdateMe(
+        [FromBody] ActualizarMiPerfilRequest request,
+        [FromServices] IValidator<ActualizarMiPerfilRequest> validator,
+        CancellationToken cancellationToken)
+    {
+        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(sub, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+        var updated = await _authService.UpdateCurrentUserProfileAsync(userId, request, cancellationToken);
+        return Ok(updated);
+    }
+
+    [HttpPatch("me/password")]
+    [Authorize]
+    public async Task<IActionResult> ChangeMyPassword(
+        [FromBody] CambiarMiPasswordRequest request,
+        [FromServices] IValidator<CambiarMiPasswordRequest> validator,
+        CancellationToken cancellationToken)
+    {
+        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(sub, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+        await _authService.ChangeCurrentUserPasswordAsync(userId, request, cancellationToken);
+        return NoContent();
+    }
+
     [HttpPost("logout")]
     [Authorize]
     public IActionResult Logout()

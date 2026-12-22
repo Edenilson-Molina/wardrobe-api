@@ -32,4 +32,14 @@ public interface IAuthService
     Task<AuthenticatedUserResponse?> GetCurrentUserAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
+
+    Task<AuthenticatedUserResponse> UpdateCurrentUserProfileAsync(
+        Guid userId,
+        ActualizarMiPerfilRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task ChangeCurrentUserPasswordAsync(
+        Guid userId,
+        CambiarMiPasswordRequest request,
+        CancellationToken cancellationToken = default);
 }

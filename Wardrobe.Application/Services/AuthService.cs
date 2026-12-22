@@ -1,5 +1,6 @@
 using Wardrobe.Application.Dtos.Auth;
 using Wardrobe.Application.Interfaces;
+using Wardrobe.Core.Common;
 using Wardrobe.Core.Entities;
 using Wardrobe.Core.Exceptions;
 using Wardrobe.Core.Interfaces;
@@ -11,15 +12,18 @@ public class AuthService : IAuthService
     private readonly IUsuarioRepository _usuarioRepository;
     private readonly IPasswordHasherService _passwordHasher;
     private readonly IJwtTokenService _jwtTokenService;
+    private readonly IUnitOfWork _unitOfWork;
 
     public AuthService(
         IUsuarioRepository usuarioRepository,
         IPasswordHasherService passwordHasher,
-        IJwtTokenService jwtTokenService)
+        IJwtTokenService jwtTokenService,
+        IUnitOfWork unitOfWork)
     {
         _usuarioRepository = usuarioRepository;
         _passwordHasher = passwordHasher;
         _jwtTokenService = jwtTokenService;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<LoginResponse?> LoginAsync(
@@ -61,6 +65,53 @@ public class AuthService : IAuthService
 
         var (roles, permisos) = ExtraerRolesYPermisos(usuario);
         return MapearUsuario(usuario, roles, permisos);
+    }
+
+    public async Task<AuthenticatedUserResponse> UpdateCurrentUserProfileAsync(
+        Guid userId,
+        ActualizarMiPerfilRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var usuario = await _usuarioRepository.GetByIdForUpdateAsync(userId, cancellationToken)
+            ?? throw new NotFoundException("El usuario autenticado no existe.");
+
+        var userName = request.UserName.Trim();
+        var email = request.Email.Trim();
+
+        if (await _usuarioRepository.ExistsByUserNameAsync(userName, userId, cancellationToken))
+        {
+            throw new DomainException($"El nombre de usuario '{userName}' ya está en uso.");
+        }
+
+        if (await _usuarioRepository.ExistsByEmailAsync(email, userId, cancellationToken))
+        {
+            throw new DomainException($"El correo '{email}' ya está en uso.");
+        }
+
+        usuario.ActualizarPerfil(request.Name.Trim(), request.LastName.Trim(), email, userName);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var actualizado = await _usuarioRepository.GetByIdWithRolesAsync(userId, cancellationToken) ?? usuario;
+        var (roles, permisos) = ExtraerRolesYPermisos(actualizado);
+        return MapearUsuario(actualizado, roles, permisos);
+    }
+
+    public async Task ChangeCurrentUserPasswordAsync(
+        Guid userId,
+        CambiarMiPasswordRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var usuario = await _usuarioRepository.GetByIdForUpdateAsync(userId, cancellationToken)
+            ?? throw new NotFoundException("El usuario autenticado no existe.");
+
+        if (!_passwordHasher.VerifyPassword(usuario, usuario.Password, request.CurrentPassword))
+        {
+            throw new DomainException("La contraseña actual es incorrecta.");
+        }
+
+        var hash = _passwordHasher.HashPassword(usuario, request.NewPassword);
+        usuario.ActualizarPasswordHash(hash);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     private static (IReadOnlyCollection<string> Roles, IReadOnlyCollection<string> Permisos) ExtraerRolesYPermisos(

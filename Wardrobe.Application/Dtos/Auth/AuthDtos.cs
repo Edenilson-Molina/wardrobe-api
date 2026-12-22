@@ -15,3 +15,13 @@ public sealed record LoginResponse(
     string AccessToken,
     DateTimeOffset ExpiresAt,
     AuthenticatedUserResponse User);
+
+public sealed record ActualizarMiPerfilRequest(
+    string Name,
+    string LastName,
+    string Email,
+    string UserName);
+
+public sealed record CambiarMiPasswordRequest(
+    string CurrentPassword,
+    string NewPassword);
