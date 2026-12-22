@@ -19,7 +19,13 @@ public record PedidoResumenResponse(
     decimal TotalPagado = 0m,
     decimal SaldoPendiente = 0m,
     bool ClienteAutorizadoSinAnticipo = false,
-    bool PuedeIniciarProduccion = false
+    bool PuedeIniciarProduccion = false,
+    bool PuedeEntregarse = false,
+    DateTimeOffset? FechaEntregaReal = null,
+    string? EntregadoPorNombre = null,
+    string? RecibidoPorNombre = null,
+    string? NotasEntrega = null,
+    string? ClienteTelefono = null
 );
 
 public record PedidoPrendaResponse(
@@ -47,6 +53,10 @@ public record PedidoObservacionResponse(
 
 public record AgregarObservacionPedidoRequest(string Contenido);
 
+public record RegistrarEntregaRequest(
+    string? RecibidoPorNombre = null,
+    string? NotasEntrega = null);
+
 public record PedidoDetalleResponse(
     Guid Id,
     string Correlativo,
@@ -65,5 +75,11 @@ public record PedidoDetalleResponse(
     decimal TotalPagado = 0m,
     decimal SaldoPendiente = 0m,
     bool ClienteAutorizadoSinAnticipo = false,
-    bool PuedeIniciarProduccion = false
+    bool PuedeIniciarProduccion = false,
+    bool PuedeEntregarse = false,
+    DateTimeOffset? FechaEntregaReal = null,
+    string? EntregadoPorNombre = null,
+    string? RecibidoPorNombre = null,
+    string? NotasEntrega = null,
+    string? ClienteTelefono = null
 );

@@ -2,9 +2,11 @@ using System.Security.Claims;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Wardrobe.API.Security;
 using Wardrobe.Application.Dtos.Pedidos;
 using Wardrobe.Application.Interfaces;
 using Wardrobe.Core.Enums;
+using Wardrobe.Core.Security;
 
 namespace Wardrobe.API.Controllers;
 
@@ -73,5 +75,36 @@ public class PedidosController : ControllerBase
 
         var pedido = await _pedidoService.HabilitarProduccionAsync(id, usuarioId, cancellationToken);
         return Ok(pedido);
+    }
+
+    [HttpPost("{id:guid}/entregar")]
+    [TienePermiso(PermisosSistema.EntregasRegistrar)]
+    public async Task<ActionResult<PedidoDetalleResponse>> RegistrarEntrega(
+        Guid id,
+        [FromBody] RegistrarEntregaRequest request,
+        CancellationToken cancellationToken)
+    {
+        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        var usuarioId = Guid.TryParse(sub, out var parsed) ? parsed : (Guid?)null;
+        var entregadoPorNombre = User.FindFirstValue(ClaimTypes.Name)
+            ?? User.FindFirstValue("name")
+            ?? User.FindFirstValue(ClaimTypes.Email);
+
+        var pedido = await _pedidoService.RegistrarEntregaAsync(
+            id,
+            request,
+            entregadoPorNombre,
+            usuarioId,
+            cancellationToken);
+        return Ok(pedido);
+    }
+
+    [HttpGet("{id:guid}/ficha-pdf")]
+    public async Task<IActionResult> DescargarFichaPdf(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var (content, fileName) = await _pedidoService.GenerarFichaPdfAsync(id, cancellationToken);
+        return File(content, "application/pdf", fileName);
     }
 }

@@ -25,4 +25,15 @@ public interface IPedidoService
         Guid id,
         Guid? usuarioId,
         CancellationToken cancellationToken = default);
+
+    Task<PedidoDetalleResponse> RegistrarEntregaAsync(
+        Guid id,
+        RegistrarEntregaRequest request,
+        string? entregadoPorNombre,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[] Content, string FileName)> GenerarFichaPdfAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
 }

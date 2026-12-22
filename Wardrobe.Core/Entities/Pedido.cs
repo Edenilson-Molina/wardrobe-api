@@ -16,6 +16,11 @@ public class Pedido : BaseEntity
     public decimal AnticipoAcordado { get; private set; }
     public decimal TotalAcordado { get; private set; }
     public string? Observaciones { get; private set; }
+    public DateTimeOffset? FechaEntregaReal { get; private set; }
+    public Guid? EntregadoPorUsuarioId { get; private set; }
+    public string? EntregadoPorNombre { get; private set; }
+    public string? RecibidoPorNombre { get; private set; }
+    public string? NotasEntrega { get; private set; }
 
     public IReadOnlyCollection<PedidoPrenda> Prendas => _prendas.AsReadOnly();
     private readonly List<PedidoPrenda> _prendas = new();
@@ -92,13 +97,16 @@ public class Pedido : BaseEntity
             2,
             MidpointRounding.AwayFromZero);
 
+        RegistrarActualizacion(usuarioId);
+        return prenda;
+    }
+
+    public void ValidarAnticipoAcordado()
+    {
         if (AnticipoAcordado > TotalAcordado)
         {
             throw new DomainException("El anticipo acordado no puede superar el total del pedido.");
         }
-
-        RegistrarActualizacion(usuarioId);
-        return prenda;
     }
 
     public PedidoObservacion AgregarObservacionSeguimiento(
@@ -178,6 +186,47 @@ public class Pedido : BaseEntity
             Estado = EstadoPedido.EnProduccion;
         }
 
+        RegistrarActualizacion(usuarioId);
+    }
+
+    public bool PuedeEntregarse() =>
+        Estado == EstadoPedido.Terminado &&
+        _prendas.Count > 0 &&
+        _prendas.All(p => p.Estado == EstadoPrendaPedido.Terminada) &&
+        CalcularSaldoPendiente() <= 0m;
+
+    public void RegistrarEntrega(
+        string? recibidoPorNombre = null,
+        string? notasEntrega = null,
+        string? entregadoPorNombre = null,
+        Guid? usuarioId = null)
+    {
+        if (Estado == EstadoPedido.Entregado)
+        {
+            throw new DomainException("El pedido ya fue entregado anteriormente.");
+        }
+
+        if (Estado != EstadoPedido.Terminado)
+        {
+            throw new DomainException("Solo los pedidos terminados pueden entregarse.");
+        }
+
+        if (_prendas.Count == 0 || _prendas.Any(p => p.Estado != EstadoPrendaPedido.Terminada))
+        {
+            throw new DomainException("Todas las prendas del pedido deben estar terminadas antes de registrar la entrega.");
+        }
+
+        if (CalcularSaldoPendiente() > 0m)
+        {
+            throw new DomainException("El pedido tiene saldo pendiente por pagar; liquida el total antes de entregar.");
+        }
+
+        Estado = EstadoPedido.Entregado;
+        FechaEntregaReal = DateTimeOffset.UtcNow;
+        EntregadoPorUsuarioId = usuarioId;
+        EntregadoPorNombre = string.IsNullOrWhiteSpace(entregadoPorNombre) ? null : entregadoPorNombre.Trim();
+        RecibidoPorNombre = string.IsNullOrWhiteSpace(recibidoPorNombre) ? null : recibidoPorNombre.Trim();
+        NotasEntrega = string.IsNullOrWhiteSpace(notasEntrega) ? null : notasEntrega.Trim();
         RegistrarActualizacion(usuarioId);
     }
 

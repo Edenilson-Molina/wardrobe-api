@@ -12,15 +12,18 @@ public class PedidoService : IPedidoService
     private readonly IPedidoRepository _pedidoRepository;
     private readonly IProduccionService _produccionService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IFichaPedidoPdfGenerator _fichaPdfGenerator;
 
     public PedidoService(
         IPedidoRepository pedidoRepository,
         IProduccionService produccionService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IFichaPedidoPdfGenerator fichaPdfGenerator)
     {
         _pedidoRepository = pedidoRepository;
         _produccionService = produccionService;
         _unitOfWork = unitOfWork;
+        _fichaPdfGenerator = fichaPdfGenerator;
     }
 
     public async Task<IReadOnlyList<PedidoResumenResponse>> ListAsync(
@@ -98,5 +101,34 @@ public class PedidoService : IPedidoService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return CotizacionService.MapPedidoDetalle(pedido);
+    }
+
+    public async Task<PedidoDetalleResponse> RegistrarEntregaAsync(
+        Guid id,
+        RegistrarEntregaRequest request,
+        string? entregadoPorNombre,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default)
+    {
+        var pedido = await _pedidoRepository.GetByIdWithPrendasAsync(id, cancellationToken)
+            ?? throw new NotFoundException("El pedido solicitado no existe.");
+
+        pedido.RegistrarEntrega(
+            request.RecibidoPorNombre,
+            request.NotasEntrega,
+            entregadoPorNombre,
+            usuarioId);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return CotizacionService.MapPedidoDetalle(pedido);
+    }
+
+    public async Task<(byte[] Content, string FileName)> GenerarFichaPdfAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var pedido = await GetByIdAsync(id, cancellationToken);
+        var content = _fichaPdfGenerator.GenerarFichaPedido(pedido);
+        return (content, $"Ficha-{pedido.Correlativo}.pdf");
     }
 }

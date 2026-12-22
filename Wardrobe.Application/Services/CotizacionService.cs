@@ -227,6 +227,7 @@ public class CotizacionService : ICotizacionService
             }
         }
 
+        pedido.ValidarAnticipoAcordado();
         cotizacion.MarcarConvertidaAPedido(pedido.Id, usuarioId);
         await _pedidoRepository.AddAsync(pedido, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -316,6 +317,12 @@ public class CotizacionService : ICotizacionService
             p.CalcularTotalPagado(),
             p.CalcularSaldoPendiente(),
             p.Cliente?.AutorizadoSinAnticipo ?? false,
-            p.PuedeIniciarProduccion(p.Cliente?.AutorizadoSinAnticipo ?? false)
+            p.PuedeIniciarProduccion(p.Cliente?.AutorizadoSinAnticipo ?? false),
+            p.PuedeEntregarse(),
+            p.FechaEntregaReal,
+            p.EntregadoPorNombre,
+            p.RecibidoPorNombre,
+            p.NotasEntrega,
+            p.Cliente?.Telefono
         );
 }

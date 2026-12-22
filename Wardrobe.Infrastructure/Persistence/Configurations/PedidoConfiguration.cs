@@ -19,6 +19,9 @@ public class PedidoConfiguration : IEntityTypeConfiguration<Pedido>
         builder.Property(p => p.AnticipoAcordado).HasColumnType("numeric(12,2)").IsRequired();
         builder.Property(p => p.TotalAcordado).HasColumnType("numeric(12,2)").IsRequired();
         builder.Property(p => p.Observaciones).HasMaxLength(600);
+        builder.Property(p => p.EntregadoPorNombre).HasMaxLength(150);
+        builder.Property(p => p.RecibidoPorNombre).HasMaxLength(150);
+        builder.Property(p => p.NotasEntrega).HasMaxLength(500);
 
         builder.HasOne(p => p.Cliente)
             .WithMany()

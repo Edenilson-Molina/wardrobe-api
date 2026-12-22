@@ -10,6 +10,7 @@ using Wardrobe.Core.Interfaces;
 using Wardrobe.Infrastructure.Persistence;
 using Wardrobe.Infrastructure.Persistence.Repositories;
 using Wardrobe.Infrastructure.Security;
+using Wardrobe.Infrastructure.Services;
 
 namespace Wardrobe.Infrastructure;
 
@@ -59,6 +60,8 @@ public static class DependencyInjection
         services.AddScoped<IMaterialRepository, MaterialRepository>();
         services.AddScoped<ITareaProduccionRepository, TareaProduccionRepository>();
         services.AddScoped<IPlanificacionRepository, PlanificacionRepository>();
+        services.AddScoped<INotificacionRepository, NotificacionRepository>();
+        services.AddScoped<IFichaPedidoPdfGenerator, FichaPedidoPdfGenerator>();
 
         services.Configure<JwtSettings>(opts =>
         {
