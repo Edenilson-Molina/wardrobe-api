@@ -47,6 +47,11 @@ public interface IProduccionService
         Guid? usuarioId,
         CancellationToken cancellationToken = default);
 
+    Task<TareaProduccionResponse> RetrocederTareaAsync(
+        Guid tareaId,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<TareaProduccionResponse>> AbrirNuevoCicloAjustesAsync(
         Guid prendaId,
         Guid? usuarioId,

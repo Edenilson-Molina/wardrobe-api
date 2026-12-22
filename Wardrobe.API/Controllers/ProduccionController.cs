@@ -115,6 +115,19 @@ public class ProduccionController : ControllerBase
         return Ok(tarea);
     }
 
+    [HttpPost("api/produccion/tareas/{tareaId:guid}/retroceder")]
+    public async Task<ActionResult<TareaProduccionResponse>> RetrocederTarea(
+        Guid tareaId,
+        CancellationToken cancellationToken)
+    {
+        var (usuarioId, _) = GetCurrentUser();
+        var tarea = await _produccionService.RetrocederTareaAsync(
+            tareaId,
+            usuarioId,
+            cancellationToken);
+        return Ok(tarea);
+    }
+
     [HttpPost("api/produccion/prendas/{prendaId:guid}/ciclo-ajustes")]
     public async Task<ActionResult<IReadOnlyList<TareaProduccionResponse>>> AbrirCicloAjustes(
         Guid prendaId,

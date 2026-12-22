@@ -258,6 +258,49 @@ public class ProduccionService : IProduccionService
         return MapTarea(tarea);
     }
 
+    public async Task<TareaProduccionResponse> RetrocederTareaAsync(
+        Guid tareaId,
+        Guid? usuarioId,
+        CancellationToken cancellationToken = default)
+    {
+        var tareaActual = await _tareaRepository.GetByIdWithSesionesAsync(tareaId, cancellationToken)
+            ?? throw new NotFoundException("La tarea de producción no existe.");
+
+        var tareasPrenda = (await _tareaRepository.ListByPrendaIdAsync(tareaActual.PedidoPrendaId, cancellationToken))
+            .OrderBy(t => t.Orden)
+            .ThenBy(t => t.Ciclo)
+            .ToList();
+
+        var predecesoraRef = tareaActual.TareaPredecesoraId.HasValue
+            ? tareasPrenda.FirstOrDefault(t => t.Id == tareaActual.TareaPredecesoraId.Value)
+            : tareasPrenda.LastOrDefault(t => t.Orden < tareaActual.Orden);
+
+        if (predecesoraRef is null)
+        {
+            throw new DomainException("La etapa inicial no tiene una etapa anterior a la cual retroceder.");
+        }
+
+        var predecesora = await _tareaRepository.GetByIdWithSesionesAsync(predecesoraRef.Id, cancellationToken)
+            ?? throw new NotFoundException("No se encontró la etapa anterior.");
+
+        tareaActual.RevertirABloqueada(usuarioId);
+        predecesora.Reabrir(usuarioId);
+
+        if (predecesora.Actividad != ActividadProduccion.Prueba && !predecesora.TieneSesionActiva())
+        {
+            var sesion = predecesora.IniciarSesion(registradoPorNombre: null, usuarioId);
+            await _tareaRepository.AddSesionAsync(sesion, cancellationToken);
+        }
+
+        tareaActual.PedidoPrenda.ActualizarEstadoDesdeTareas(tareasPrenda, usuarioId);
+
+        var pedido = await _pedidoRepository.GetByIdWithPrendasAsync(tareaActual.PedidoPrenda.PedidoId, cancellationToken);
+        pedido?.RecalcularEstadoDesdePrendas(usuarioId);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return MapTarea(predecesora);
+    }
+
     public async Task<IReadOnlyList<TareaProduccionResponse>> AbrirNuevoCicloAjustesAsync(
         Guid prendaId,
         Guid? usuarioId,

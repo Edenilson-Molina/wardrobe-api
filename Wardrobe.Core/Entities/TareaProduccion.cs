@@ -160,4 +160,37 @@ public class TareaProduccion : BaseEntity
         _sesiones.Where(s => s.MinutosEfectivos.HasValue).Sum(s => s.MinutosEfectivos!.Value);
 
     public bool TieneSesionActiva() => _sesiones.Any(s => s.Fin == null);
+
+    public void Reabrir(Guid? usuarioId = null)
+    {
+        if (Estado != EstadoTareaProduccion.Completada && Estado != EstadoTareaProduccion.NoRequerida)
+        {
+            throw new DomainException("Solo se puede reabrir una tarea previamente completada u omitida.");
+        }
+
+        Estado = _sesiones.Count > 0
+            ? EstadoTareaProduccion.Pausada
+            : EstadoTareaProduccion.Disponible;
+        FechaCompletado = null;
+        CompletadaPor = null;
+        MotivoOmision = null;
+        OmitidaPor = null;
+        OmitidaPorNombre = null;
+        FechaOmision = null;
+        RegistrarActualizacion(usuarioId);
+    }
+
+    public void RevertirABloqueada(Guid? usuarioId = null)
+    {
+        var sesionActiva = _sesiones.FirstOrDefault(s => s.Fin == null);
+        if (sesionActiva is not null)
+        {
+            sesionActiva.Finalizar(DateTimeOffset.UtcNow, usuarioId);
+        }
+
+        Estado = EstadoTareaProduccion.Bloqueada;
+        FechaCompletado = null;
+        CompletadaPor = null;
+        RegistrarActualizacion(usuarioId);
+    }
 }
