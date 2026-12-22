@@ -815,6 +815,13 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Property<Guid?>("CreadoPor")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("EntregadoPorNombre")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid?>("EntregadoPorUsuarioId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(25)
@@ -826,15 +833,26 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("FechaEntregaReal")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset?>("FechaEstimada")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("FechaPrometida")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("NotasEntrega")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("Observaciones")
                         .HasMaxLength(600)
                         .HasColumnType("character varying(600)");
+
+                    b.Property<string>("RecibidoPorNombre")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
 
                     b.Property<decimal>("TotalAcordado")
                         .HasColumnType("numeric(12,2)");
@@ -2369,6 +2387,97 @@ namespace Wardrobe.Infrastructure.Migrations
                     b.Navigation("Bloques");
 
                     b.Navigation("Prendas");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.EventoNotificacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Canal")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("CodigoPlantilla")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("ContenidoGenerado")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PedidoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RegistradoPorNombre")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoId");
+
+                    b.ToTable("EventosNotificacion", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.PlantillaMensaje", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activa")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Cuerpo")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("PlantillasMensaje", (string)null);
                 });
 #pragma warning restore 612, 618
         }

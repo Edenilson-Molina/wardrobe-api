@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddScoped<IMaterialService, MaterialService>();
         services.AddScoped<IProduccionService, ProduccionService>();
         services.AddScoped<IPlanificacionService, PlanificacionService>();
+        services.AddScoped<IReportesService, ReportesService>();
+        services.AddScoped<INotificacionesService, NotificacionesService>();
 
         return services;
     }

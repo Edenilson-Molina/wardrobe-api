@@ -33,6 +33,8 @@ public class WardrobeDbContext : DbContext
     public DbSet<PlanProduccion> PlanesProduccion => Set<PlanProduccion>();
     public DbSet<PlanPrenda> PlanPrendas => Set<PlanPrenda>();
     public DbSet<BloquePlanificado> BloquesPlanificados => Set<BloquePlanificado>();
+    public DbSet<PlantillaMensaje> PlantillasMensaje => Set<PlantillaMensaje>();
+    public DbSet<EventoNotificacion> EventosNotificacion => Set<EventoNotificacion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

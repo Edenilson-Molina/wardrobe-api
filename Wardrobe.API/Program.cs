@@ -61,6 +61,7 @@ using (var scope = app.Services.CreateScope())
     await SecuritySeeder.SeedAsync(dbContext, passwordHasher);
     await CatalogoSeeder.SeedAsync(dbContext);
     await PlanificacionSeeder.SeedAsync(dbContext);
+    await NotificacionSeeder.SeedAsync(dbContext);
 }
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
