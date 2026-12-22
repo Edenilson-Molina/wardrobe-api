@@ -60,6 +60,7 @@ using (var scope = app.Services.CreateScope())
     var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasherService>();
     await SecuritySeeder.SeedAsync(dbContext, passwordHasher);
     await CatalogoSeeder.SeedAsync(dbContext);
+    await PlanificacionSeeder.SeedAsync(dbContext);
 }
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();

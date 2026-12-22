@@ -28,6 +28,11 @@ public class WardrobeDbContext : DbContext
     public DbSet<AsignacionMaterial> AsignacionesMaterial => Set<AsignacionMaterial>();
     public DbSet<TareaProduccion> TareasProduccion => Set<TareaProduccion>();
     public DbSet<SesionTrabajo> SesionesTrabajo => Set<SesionTrabajo>();
+    public DbSet<ConfiguracionCapacidad> ConfiguracionesCapacidad => Set<ConfiguracionCapacidad>();
+    public DbSet<DisponibilidadEtapa> DisponibilidadesEtapa => Set<DisponibilidadEtapa>();
+    public DbSet<PlanProduccion> PlanesProduccion => Set<PlanProduccion>();
+    public DbSet<PlanPrenda> PlanPrendas => Set<PlanPrenda>();
+    public DbSet<BloquePlanificado> BloquesPlanificados => Set<BloquePlanificado>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

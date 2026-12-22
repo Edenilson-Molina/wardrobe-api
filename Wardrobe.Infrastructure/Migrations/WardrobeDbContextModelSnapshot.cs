@@ -2100,6 +2100,276 @@ namespace Wardrobe.Infrastructure.Migrations
                 {
                     b.Navigation("UsuarioRoles");
                 });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.ConfiguracionCapacidad", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CapacidadPuntosSemanal")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MetaPrendasSemanal")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinutosAlta")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinutosBasica")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinutosMedia")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PuntosAlta")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PuntosBasica")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PuntosMedia")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ConfiguracionesCapacidad", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.DisponibilidadEtapa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activa")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Actividad")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DiaSemana")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MinutosDisponibles")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Actividad", "DiaSemana")
+                        .IsUnique();
+
+                    b.ToTable("DisponibilidadesEtapa", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.PlanProduccion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CapacidadPuntos")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ConfirmadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaConfirmacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MetaPrendas")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateOnly>("SemanaFin")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("SemanaInicio")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SemanaInicio")
+                        .IsUnique();
+
+                    b.ToTable("PlanesProduccion", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.PlanPrenda", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PedidoPrendaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlanProduccionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Prioridad")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PuntosAsignados")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoPrendaId");
+
+                    b.HasIndex("PlanProduccionId", "PedidoPrendaId")
+                        .IsUnique();
+
+                    b.ToTable("PlanPrendas", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.BloquePlanificado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActualizadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MinutosPlanificados")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("PlanProduccionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TareaProduccionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanProduccionId", "Fecha");
+
+                    b.HasIndex("TareaProduccionId");
+
+                    b.ToTable("BloquesPlanificados", (string)null);
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.PlanPrenda", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.PedidoPrenda", "PedidoPrenda")
+                        .WithMany()
+                        .HasForeignKey("PedidoPrendaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Wardrobe.Core.Entities.PlanProduccion", "PlanProduccion")
+                        .WithMany("Prendas")
+                        .HasForeignKey("PlanProduccionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoPrenda");
+
+                    b.Navigation("PlanProduccion");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.BloquePlanificado", b =>
+                {
+                    b.HasOne("Wardrobe.Core.Entities.PlanProduccion", "PlanProduccion")
+                        .WithMany("Bloques")
+                        .HasForeignKey("PlanProduccionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Wardrobe.Core.Entities.TareaProduccion", "TareaProduccion")
+                        .WithMany()
+                        .HasForeignKey("TareaProduccionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PlanProduccion");
+
+                    b.Navigation("TareaProduccion");
+                });
+
+            modelBuilder.Entity("Wardrobe.Core.Entities.PlanProduccion", b =>
+                {
+                    b.Navigation("Bloques");
+
+                    b.Navigation("Prendas");
+                });
 #pragma warning restore 612, 618
         }
     }
